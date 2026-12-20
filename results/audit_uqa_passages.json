@@ -1,0 +1,31 @@
+{
+  "inputs": {
+    "uqa": {
+      "url": "https://huggingface.co/datasets/uqa/UQA/resolve/92455d5936280a83aa750edb12753f4a95488b7c/data/validation-00000-of-00001-cf8a6960dcbb53ee.parquet",
+      "sha256": "2aa44e03937dc60ce104c503328f9006accce1342966e6359cdb8a62585b0f67"
+    },
+    "squad": {
+      "url": "https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json",
+      "sha256": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8"
+    }
+  },
+  "measured": {
+    "squad_dev_paragraphs": 1204,
+    "squad_dev_questions": 11873,
+    "uqa_rows": 16824,
+    "uqa_rows_without_squad_match": 0,
+    "uqa_distinct_question_ids": 11466,
+    "uqa_distinct_context_strings": 10190,
+    "squad_paragraphs_represented_in_uqa": 1204,
+    "context_strings_linked_to_several_paragraphs": 0,
+    "titles_map_one_to_one": true,
+    "context_versions_per_paragraph": {
+      "min": 2,
+      "median": 8.0,
+      "mean": 8.46,
+      "max": 24
+    },
+    "answerable_distinct_question_ids": 5811,
+    "answerable_ids_with_answer_in_best_version": 5214
+  }
+}

@@ -1,0 +1,44 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Source datasets are downloaded by scripts, never committed
+data/raw/*
+!data/raw/.gitkeep
+
+# Caches and model weights
+.cache/
+hf_cache/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.npy
+*.npz
+*.faiss
+
+# LaTeX build products
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

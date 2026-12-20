@@ -1,0 +1,30 @@
+{
+  "inputs": {
+    "url": "https://huggingface.co/datasets/masoodd/roman-urdu-retrieval-queries/resolve/5dc2f79e459c0783fa2b16eb2080717df6cd3e5b",
+    "sha256": {
+      "queries.jsonl": "a87675de1657d000177e040d417fc133228166b60c0a1b3754c84cfc86193548",
+      "corpus.jsonl": "df0b50283b857f2da64383d49c429f90b8e492de1fdc823a3392159ab39dbca8"
+    }
+  },
+  "measured": {
+    "queries": 300,
+    "distinct_query_ids": 300,
+    "queries_per_split": {
+      "dev": 100,
+      "test": 200
+    },
+    "passages": 3674,
+    "distinct_passage_ids": 3674,
+    "distinct_passage_texts": 3672,
+    "passages_per_language": {
+      "en": 2000,
+      "ur": 1674
+    },
+    "distinct_gold_passages": 300,
+    "gold_ids_missing_from_corpus": 0,
+    "gold_passages_not_urdu": 0,
+    "gold_passages_shared_by_dev_and_test": 0,
+    "queries_with_an_empty_text_field": 0,
+    "queries_with_three_distinct_roman_spellings": 300
+  }
+}
