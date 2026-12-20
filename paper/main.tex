@@ -1,0 +1,368 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,booktabs,tabularx,graphicx,microtype,cite,url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\input{generated/numbers}
+
+\title{\textbf{Script-Aware Hybrid Retrieval-Augmented Generation for Evidence-Grounded Question
+Answering in Urdu and Roman Urdu: A Pilot Study}}
+\author{Muhammad Mudasir Yasin Mughal\\Information Technology University\\
+\texttt{msds26010@itu.edu.pk}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Urdu speakers often type Urdu in the Latin alphabet (Roman Urdu), while most Urdu text they search
+is written in Urdu script. A retrieval-augmented generation (RAG) system that cannot bridge this gap
+retrieves the wrong evidence and cannot give a grounded answer. This paper is a \emph{pilot empirical
+study}. It audits the available Urdu and Roman-Urdu resources, prepares a public matched benchmark
+reproducibly, and measures how a lexical BM25 retriever behaves when the same question is asked in
+Urdu script and in three Roman-Urdu spellings. On \DevQuestions{} development questions over 3,674
+passages, Recall@5 is \UrduRecallFive{} for Urdu script and \RomanRecallFive{} for Roman Urdu. The
+few Roman-Urdu successes come from tokens that do not depend on script, such as numbers. The
+near-perfect Urdu score is partly an artefact of questions having been generated from their gold
+passages, so it should not be read as general Urdu question-answering performance. We also describe
+a script-aware hybrid RAG design with dense retrieval, rank fusion, query views, reranking and
+grounded generation. That system is proposed future work: it has not been evaluated, and no results
+are claimed for it.
+\end{abstract}
+
+\noindent\textbf{Keywords:} information retrieval; Urdu; Roman Urdu; script mismatch; BM25;
+retrieval-augmented generation
+
+\section{Introduction}
+
+Large language models can produce fluent but unsupported answers. RAG reduces this risk by retrieving
+external evidence and conditioning the answer on it \cite{lewis2020rag}. The answer can then only be
+as good as the evidence: if the retriever misses the relevant passage, the generator must either
+abstain or guess.
+
+Urdu makes retrieval harder in a specific way. The same information need can be typed in Urdu script,
+in Roman Urdu, or in a mix of Urdu and English. Roman Urdu has no standard spelling, so one word may
+appear as \emph{ke}, \emph{kay} or \emph{k}, and it often borrows English words. Encyclopaedic and
+news text, however, is mostly in Urdu script. A Roman-Urdu query and the passage that answers it may
+therefore share no characters at all.
+
+\paragraph{Problem statement.} The wider project asks whether script-aware multi-view retrieval,
+combined with sparse and dense signals, can make RAG more reliable across Urdu script, Roman Urdu and
+code-mixed queries. Before building such a system, one needs a trustworthy benchmark, a locked
+evaluation protocol and a measured baseline. This pilot provides those, and addresses a narrower
+question:
+
+\begin{quote}
+\emph{How much lexical retrieval quality is lost when the same question moves from Urdu script to
+Roman Urdu, and what explains the few cases that still succeed?}
+\end{quote}
+
+The three research questions of the full project are kept as the plan for later work. \textbf{RQ1:}
+does multi-view script-aware retrieval improve Recall@$k$ and nDCG over single-view retrieval?
+\textbf{RQ2:} does combining sparse and dense retrieval reduce spelling- and script-induced failures
+more than either alone? \textbf{RQ3:} do retrieval improvements lead to more correct, faithful and
+well-cited answers? This pilot does not answer them.
+
+\section{Related Work}
+
+\paragraph{Urdu question answering and retrieval.} UQA \cite{arif2024uqa} translates SQuAD~2.0
+\cite{rajpurkar2018squad} into Urdu and benchmarks multilingual models on reading comprehension,
+where the relevant context is already given. Urdu MS~MARCO \cite{butt2025urdu} machine-translates a
+large passage-ranking collection and shows that fine-tuning helps over zero-shot retrieval.
+LEGAL-UQA \cite{faisal2024legal} offers a small English--Urdu question set on the Constitution of
+Pakistan. These resources use Urdu script.
+
+\paragraph{Roman Urdu.} ERUPD \cite{furqan2024erupd} provides English--Roman-Urdu sentence pairs,
+partly synthetic and partly from messaging, but has no passages or relevance labels. Butt et
+al.~\cite{butt2025roman} built a Roman-Urdu version of MS~MARCO by translation and transliteration and
+reranked BM25 candidates with a fine-tuned multilingual model, improving clearly over BM25 alone. In
+that collection both queries and passages are in Roman Urdu, so it does not test a mismatch between
+the script of the query and the script of the passage.
+
+\paragraph{Script mismatch.} The closest work is a 2026 preprint by Ahmed \cite{ahmed2026roman}, whose
+public benchmark we use. It evaluates BM25 and three dense retrievers on Urdu-script and Roman-Urdu
+forms of the same questions, and reports large losses for all of them. It also shows that
+transliterating the query to Urdu script, alone or inside a rank-fused hybrid, recovers most of the
+loss. We found no evidence that this preprint has been peer reviewed. For other languages, Chari et
+al.~\cite{chari2025lost} study the same script gap in neural retrieval and address it by fine-tuning
+on mixed native and romanized queries.
+
+\paragraph{RAG across languages and its evaluation.} Studies of multilingual and cross-lingual RAG
+examine what happens when query and evidence languages differ
+\cite{ranaldi2025multilingual,liu2025xrag}. ARES \cite{saadfalcon2024ares} separates context
+relevance, answer faithfulness and answer relevance, which supports evaluating retrieval on its own
+before judging generated answers.
+
+\section{Research Gap and Contribution}
+
+Roman-Urdu retrieval is not a new topic. Prior work already includes BM25 and neural retrieval,
+reranking \cite{butt2025roman}, and query transliteration and hybrid rank fusion
+\cite{ahmed2026roman}. In the two closest papers \cite{butt2025roman,ahmed2026roman} we did not find
+an ablation that separates single-view fusion from multi-view fusion, reranking on top of multi-view
+fusion when Roman-Urdu queries search Urdu-script passages, a separate code-mixed query set, or a
+measurement of how retrieval gains carry through to grounded answers. This is the gap the full
+project targets. It rests on a focused reading, not a systematic review.
+
+The contribution of this \emph{pilot} is deliberately smaller:
+
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item an audit of public Urdu and Roman-Urdu resources, including a near-duplicate passage
+      problem in UQA (Section~\ref{sec:data});
+\item scripted, checksum-verified preparation of a matched cross-script benchmark, with a locked test
+      split;
+\item a controlled, independently implemented and tested lexical baseline;
+\item a measurement of the effect of script mismatch on that baseline, with an error analysis; and
+\item a research design for extending the study to hybrid RAG.
+\end{enumerate}
+
+The BM25 comparison itself replicates, on a different split and with a separate implementation, a
+finding already reported by Ahmed \cite{ahmed2026roman}.
+
+\section{Dataset and Benchmark}
+\label{sec:data}
+
+\subsection{Resource audit}
+
+Table~\ref{tab:audit} summarises the resources examined. We looked for Urdu queries, retrievable
+passages, relevance labels, accessible files, a clear licence and a size suitable for one laptop.
+
+\begin{table}[t]
+\centering\small
+\caption{Resources audited. Sizes are from dataset cards, file listings or our own counts.}
+\label{tab:audit}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.5cm}@{}}
+\toprule
+Resource & Content & Retrieval labels & Role \\
+\midrule
+Roman Urdu Retrieval Queries \cite{ahmed2026dataset} & 300 matched questions, 3,674 passages &
+  One gold passage per question & Used in this pilot \\
+UQA \cite{arif2024uqa} & 141,569 question rows, machine-translated & Question to context, with answers &
+  Planned for answer generation \\
+Urdu MS MARCO \cite{butt2025urdu} & 8.8M passages, machine-translated & Needs the original labels &
+  Too large \\
+Roman-Urdu MS MARCO \cite{butt2025roman} & 3.1\,GB collection, machine-transliterated &
+  Needs the original labels & Related work \\
+ERUPD \cite{furqan2024erupd} & About 65,000 released sentence pairs & None & Spelling reference \\
+LEGAL-UQA \cite{faisal2024legal} & 619 questions, one legal text & Question to context &
+  Possible transfer test \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{A caution on UQA.} UQA's validation split has 16,824 rows and 10,190 distinct context
+strings. We joined the rows to the official SQuAD~2.0 development file through their shared question
+identifiers. Every row matched, and the rows trace back to only 1,204 English paragraphs, with 2 to 24
+slightly different Urdu versions of each. Treating each string as a separate document would make
+relevance labels wrong. Choosing the best single version per paragraph keeps the answer text for 5,214
+of 5,811 answerable questions. UQA is therefore usable for later work only after careful merging.
+
+\subsection{Pilot benchmark}
+
+The pilot uses the public dataset \texttt{masoodd/roman-urdu-retrieval-queries}
+\cite{ahmed2026dataset}. It has 300 questions, split by its author into 100 development and 200 test
+questions. Each question is given in Urdu script, in English and in three Roman-Urdu spellings that
+are meant to differ only in spelling, and is linked to one gold Urdu passage. The corpus has 3,674
+Wikipedia passages of 60 to 170 words: 1,674 in Urdu and 2,000 in English. The queries are licensed
+under CC~BY~4.0 and the passages under CC~BY-SA~4.0.
+
+Our preparation script downloads both files at a fixed revision, verifies their SHA-256 checksums and
+leaves them unmodified. It checks that there are 300 unique questions in the expected splits, that
+passage identifiers are unique, that every gold identifier exists and refers to an Urdu passage, and
+that all query forms are present. All checks passed.
+
+\paragraph{Generated queries.} All questions and all Roman-Urdu spellings were written by GPT-4o. They
+are not samples of real user typing. According to the dataset card no native speaker has reviewed
+them, and an automated review of 50 questions flagged eight, mostly for spelling slips.
+
+\section{Proposed Script-Aware Hybrid RAG Architecture}
+\label{sec:arch}
+
+Figure~\ref{fig:arch} shows the full design. Only the BM25 component, applied to the original query,
+was evaluated in this pilot.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw,dashed,rounded corners,align=center,font=\small,minimum height=1.15cm,inner sep=5pt},
+  done/.style={box,solid,very thick,fill=black!8},
+  arr/.style={-{Stealth},thick}]
+\node[done] (q) {User query\\Urdu / Roman Urdu};
+\node[box,right=0.6cm of q] (v) {Normalization and\\script views};
+\node[done,above right=0.05cm and 0.7cm of v] (b) {BM25 sparse\\retrieval};
+\node[box,below right=0.05cm and 0.7cm of v] (d) {Multilingual dense\\retrieval};
+\node[box,right=4.2cm of v] (f) {Rank\\fusion};
+\node[box,right=0.6cm of f] (r) {Multilingual\\reranker};
+\node[box,right=0.6cm of r] (g) {Grounded generator\\citations / abstention};
+\draw[arr] (q)--(v); \draw[arr] (v)--(b.west); \draw[arr] (v)--(d.west);
+\draw[arr] (b.east)--(f); \draw[arr] (d.east)--(f); \draw[arr] (f)--(r); \draw[arr] (r)--(g);
+\end{tikzpicture}}
+\caption{Proposed architecture. Solid shaded boxes were used in the pilot, where the original query
+goes directly to BM25. Dashed boxes are designed but not evaluated.}
+\label{fig:arch}
+\end{figure}
+
+In the proposed system, the original query is always preserved. Controlled alternate views, such as an
+Urdu-script transliteration of a Roman-Urdu query, are derived from the query alone. Each view is
+searched with BM25, which rewards exact terms, and with a multilingual embedding model
+\cite{wang2024e5}, which can match meaning across surface forms. The rankings are merged with
+reciprocal rank fusion \cite{cormack2009rrf}, reranked, and passed to a generator that must cite its
+evidence and abstain when support is insufficient.
+
+The planned comparison isolates each component: S1 (BM25), S2 (dense), S3 (both, fused), S4 (fusion
+with multiple query views) and S5 (S4 plus a reranker). This pilot reports S1 only.
+
+\section{Pilot Experimental Setup}
+
+\paragraph{Corpus.} All 3,674 passages, Urdu and English, are searched together using the passage
+text without its title. This setting was fixed before any run.
+
+\paragraph{Retriever.} We use BM25 \cite{robertson2009bm25}. For query tokens $t$ and document $d$,
+\[
+s(q,d)=\sum_{t\in q}\ln\!\Bigl(1+\tfrac{N-n_t+0.5}{n_t+0.5}\Bigr)\cdot
+\frac{f_{t,d}\,(k_1+1)}{f_{t,d}+k_1\bigl(1-b+b\,|d|/\overline{|d|}\bigr)},
+\]
+where $N$ is the number of passages, $n_t$ the number containing $t$, and $f_{t,d}$ the count of $t$ in
+$d$. We set $k_1=1.2$ and $b=0.75$, which are conventional values, and did not tune them.
+Preprocessing is light: Unicode NFC normalization, lowercasing, and splitting into runs of letters,
+digits and Arabic-script vowel marks. There is no stemming, stop-word removal, letter folding or
+transliteration. Passages sharing no token with the query are not returned, and ties are broken by
+passage identifier without reference to relevance.
+
+\paragraph{Protocol.} Only the \DevQuestions{} development questions were used. The 200 test questions
+are locked: the experiment script refuses to run them without an explicit override, and we have run no
+retriever on them. They are reserved for a single evaluation once the full architecture is frozen.
+
+\paragraph{Metrics.} We report Recall@5, Recall@10, MRR@10 and nDCG@10. With one gold passage per
+question, Recall@$k$ is the share of questions whose gold passage is in the top $k$. The three Roman
+spellings belong to the same information need, so their scores are averaged within each question first
+and then over questions. Metric code is tested against hand-calculated examples, and the BM25 term
+weighting is cross-checked against an independent library.
+
+\section{Results}
+
+Table~\ref{tab:results} gives the development results. With Urdu-script queries, BM25 places the gold
+passage in the top five for every question, and first for \UrduFirst{} of \DevQuestions{}; the worst
+rank is \UrduWorstRank{}. With Roman Urdu, mean Recall@5 falls from \UrduRecallFive{} to
+\RomanRecallFive{}, and MRR@10 from \UrduMRR{} to \RomanMRR{}.
+
+\begin{table}[t]
+\centering
+\caption{S1 (BM25) on the development split: \DevQuestions{} questions, 3,674 Urdu and English
+passages. These are not test results.}
+\label{tab:results}
+\input{generated/bm25_table}
+\end{table}
+
+The three Roman spellings give identical scores, and no question is found with one spelling and
+missed with another in the top ten. This does not show that BM25 is robust to spelling. It fails on
+almost every Roman query, so spelling has little left to affect.
+
+These results agree in direction with those of Ahmed \cite{ahmed2026roman}, who reports BM25 Recall@5
+of 98.5\% for Urdu script and 1.0\% for Roman Urdu on the test split. We did not adjust any setting to
+match those figures.
+
+\section{Error Analysis and Discussion}
+
+\paragraph{Why Roman Urdu fails.} BM25 can only match tokens that appear in both query and passage. On
+average \UrduOverlap{} of the distinct tokens of an Urdu-script question occur in its gold passage,
+against \RomanOverlap{} for Roman Urdu. Of the \RomanQueries{} Roman queries, \RomanNoOverlap{} share
+no token at all with their gold passage, and for those BM25 cannot succeed at any depth.
+
+\paragraph{Why a few succeed.} The gold passage reaches the top ten for \RomanTopTenQueries{} Roman
+queries, which are the three spellings of only \RomanTopTenQuestions{} questions. In each case the
+match comes from text that does not depend on script. One question contains the year \emph{1916};
+another contains \emph{March 2020} and \emph{7.8}; the third asks about \emph{Me Too}, which the Urdu
+passage also prints in Latin letters. These tokens are written the same way in all three spellings,
+which explains the identical scores. Within the top 100, \RomanTopHundredQueries{} of
+\RomanQueries{} queries find the gold passage.
+
+\paragraph{Where Roman queries go instead.} English passages make up \RomanEnglishShare{} of the
+top-ten results for Roman queries, although the gold passage is always Urdu. The tokens most often
+shared with the top-ranked passage are Urdu function words: \RomanFrequentTokens{}, with the number of
+queries in brackets. Such words presumably occur in English passages through quoted or romanized Urdu
+titles. The retriever is thus matching the alphabet rather than the question.
+
+\paragraph{Why Urdu looks nearly solved.} Each question was generated by a language model that was
+shown the gold passage. Such questions tend to reuse the passage's wording, and the high token overlap
+above is consistent with this. Real users rarely know the wording of the document they need. The Urdu
+scores should be read as an upper reference point for this benchmark, \emph{not} as evidence that BM25
+solves Urdu retrieval or question answering. The drop between scripts is more informative than either
+absolute value, because question content and gold passage are held fixed.
+
+\paragraph{Implications.} A purely lexical retriever leaves a Roman-Urdu user of a RAG system with
+almost no relevant evidence. The results motivate two complementary remedies: converting the query to
+the script of the corpus, and retrieving by meaning rather than by characters. They do not show how
+well either works. They also suggest a design caution. If an unmodified Roman query is included in
+rank fusion, its BM25 ranking is mostly noise and could dilute better rankings. Whether it does so
+should be tested by ablation.
+
+\section{Limitations}
+
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item \textbf{One baseline.} Only BM25 was evaluated. No claim is made about dense, hybrid, multi-view
+      or reranked retrieval, or about generated answers.
+\item \textbf{Development data only.} There are \DevQuestions{} questions and no held-out result. We
+      report no confidence intervals or significance tests.
+\item \textbf{Synthetic queries.} Questions and spellings are machine-written and have not been checked
+      by a native speaker. At least one development spelling also replaces a word (\emph{aboor} becomes
+      \emph{cross}), so variants do not always differ in spelling alone.
+\item \textbf{Generation bias.} Questions were written from their gold passages, which favours lexical
+      matching in Urdu script.
+\item \textbf{One gold passage.} Other passages may answer a question, so recall may be understated.
+\item \textbf{Narrow domain.} The corpus is Wikipedia text on Pakistani topics. Chat and social-media
+      language is likely to differ.
+\item \textbf{Prior exposure.} We read the preprint's published test-split scores before building our
+      baseline. BM25 parameters were left at conventional values and not chosen from those scores.
+\end{itemize}
+
+\section{Future Work}
+
+The following steps are designed but not completed.
+
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item \textbf{Dense retrieval (S2).} Evaluate a compact multilingual embedding model on the same
+      development questions. Code for this exists in the repository, but it has produced no results.
+\item \textbf{Fusion (S3).} Combine sparse and dense rankings with reciprocal rank fusion.
+\item \textbf{Multi-view queries (S4).} Add script views derived only from the input query, never from
+      the benchmark's own Urdu form.
+\item \textbf{Reranking (S5).} Test a multilingual reranker. Prior work on other languages reports
+      problems with romanized queries \cite{chari2025lost}, so the query form shown to the reranker
+      needs its own ablation.
+\item \textbf{Code-mixed queries.} Build and manually check an Urdu--English code-mixed variant of the
+      same questions.
+\item \textbf{Grounded answers.} Compare baseline and proposed retrieval with one fixed generator on a
+      deduplicated UQA subset, measuring answer correctness, faithfulness, citation support and
+      abstention.
+\item \textbf{Final evaluation.} Freeze the system, run the locked test split once, and test
+      differences with the question as the unit of analysis. Native-speaker review of a query sample
+      should come first.
+\end{enumerate}
+
+\section{Conclusion}
+
+This pilot prepared a matched Urdu and Roman-Urdu retrieval benchmark reproducibly and measured a
+lexical baseline on its development split. For identical information needs, BM25 Recall@5 fell from
+\UrduRecallFive{} in Urdu script to \RomanRecallFive{} in Roman Urdu, and the remaining successes came
+from numbers and Latin-script words. The result confirms that script mismatch is a central obstacle
+for lexical retrieval in this setting, while the benchmark's generated questions limit what the high
+Urdu score means. The study delivers a tested evaluation framework, a locked protocol and a concrete
+design. Whether script-aware hybrid retrieval closes the gap, and whether that leads to better
+grounded answers, remains to be tested.
+
+\paragraph{Reproducibility.} Code, dataset checksums, per-query rankings and the scripts that generate
+every pilot result in this paper are available at
+\url{https://github.com/mudasiryasin/script-aware-hybrid-rag}.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

@@ -13,23 +13,11 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from src.utils import fetch_verified, write_json
+from src.data.benchmark import BASE_URL, SOURCE_SHA256, fetch_raw, read_jsonl
+from src.utils import write_json
 
-REVISION = "5dc2f79e459c0783fa2b16eb2080717df6cd3e5b"
-BASE_URL = (
-    f"https://huggingface.co/datasets/masoodd/roman-urdu-retrieval-queries/resolve/{REVISION}"
-)
-SHA256 = {
-    "queries.jsonl": "a87675de1657d000177e040d417fc133228166b60c0a1b3754c84cfc86193548",
-    "corpus.jsonl": "df0b50283b857f2da64383d49c429f90b8e492de1fdc823a3392159ab39dbca8",
-}
 ROMAN_FIELDS = ("roman_1", "roman_2", "roman_3")
 TEXT_FIELDS = ("urdu", "english", *ROMAN_FIELDS)
-
-
-def read_jsonl(path: Path) -> list[dict]:
-    with path.open(encoding="utf-8") as lines:
-        return [json.loads(line) for line in lines if line.strip()]
 
 
 def audit(queries: list[dict], corpus: list[dict]) -> dict:
@@ -67,17 +55,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    queries, corpus = (
-        read_jsonl(
-            fetch_verified(
-                f"{BASE_URL}/{name}", args.raw_dir / f"roman_urdu_{name}", SHA256[name]
-            )
-        )
-        for name in ("queries.jsonl", "corpus.jsonl")
-    )
+    paths = fetch_raw(args.raw_dir)
     report = {
-        "inputs": {"url": BASE_URL, "sha256": SHA256},
-        "measured": audit(queries, corpus),
+        "inputs": {"url": BASE_URL, "sha256": SOURCE_SHA256},
+        "measured": audit(
+            read_jsonl(paths["queries.jsonl"]), read_jsonl(paths["corpus.jsonl"])
+        ),
     }
     write_json(args.output, report)
     print(json.dumps(report["measured"], indent=2))

@@ -1,10 +1,35 @@
-# Script-Aware Multi-View Hybrid RAG for Urdu and Roman Urdu
+# Script-Aware Hybrid Retrieval-Augmented Generation for Evidence-Grounded Question Answering in Urdu and Roman Urdu: A Pilot Study
 
-A pilot study of cross-script retrieval robustness and evidence-grounded question answering.
-MS Data Science term project.
+MS Data Science term project by Mudasir Yasin. Paper: [mudasir_msds26010.pdf](mudasir_msds26010.pdf).
 
-> **Status: Phase 1 (setup and dataset feasibility).** There are no experimental results yet, and
-> nothing here should be read as a claim that the proposed method improves performance.
+> **Status: Pilot term-project implementation complete.** The empirical part covers one system, a BM25
+> baseline (S1), on the development split. Dense retrieval, fusion, multi-view queries, reranking and
+> answer generation are proposed extensions with no results, and no improvement is claimed for them.
+
+### Implemented
+
+- Benchmark download, verification and preparation, plus dataset audits
+- BM25 baseline (S1)
+- Recall@k, MRR@k and nDCG@k, with aggregation over matched spellings
+- Development-split experiment
+- Error analysis of lexical Roman-Urdu failures
+
+### Planned / future
+
+- Multilingual dense retrieval (S2). Code exists in `src/retrieval/dense.py` and is tested with a toy
+  encoder, but it has **not been evaluated**
+- Rank fusion (S3), multi-view queries (S4) and reranking (S5)
+- Code-mixed queries
+- Evidence-grounded answer generation on UQA
+
+## Evaluation protocol
+
+- `dev` (100 questions) is for development, tuning and diagnostics.
+- `test` (200 questions) is **locked** until the architecture is frozen, then run once. It must not
+  influence preprocessing, retrieval parameters, fusion constants, query transformations, reranking
+  depth or model choice.
+- `scripts.run_baselines` uses `dev` by default and refuses `test` unless `--unlock-final-test` is
+  also given.
 
 ## Research problem
 
@@ -20,11 +45,17 @@ neural reranking baseline, and a 2026 preprint and benchmark by Ahmed measured h
 when Urdu questions are typed in Roman Urdu. That preprint also found that transliterating the query
 back to Urdu script, alone or in a rank-fused hybrid, recovers most of the loss.
 
-This study builds on that work and investigates the combined effect of script-aware controlled query
-views, sparse and dense hybrid retrieval, rank fusion and reranking; robustness to code-mixed
-queries; and whether retrieval improvements carry through to evidence-grounded answers. Its
-contribution is a controlled, ablated comparison, not a first demonstration of Roman-Urdu retrieval,
-reranking or query transliteration. [data/README.md](data/README.md#literature-note) lists the overlap.
+Prior work therefore already includes Roman-Urdu BM25 and neural retrieval, transliteration-based
+retrieval, hybrid rank fusion, and reranking. Introducing hybrid retrieval or reranking is **not**
+our contribution. The study instead investigates:
+
+- controlled cross-script robustness, using matched queries;
+- robustness to code-mixed queries (later);
+- the effect of each component, through ablations;
+- ranking quality beyond Recall@5;
+- whether retrieval improvements carry through to evidence-grounded answers (later).
+
+No novelty is claimed before these experiments are complete. [data/README.md](data/README.md#literature-note) lists the overlap.
 
 ## Hypothesis
 
@@ -80,10 +111,40 @@ A controlled UQA subset, comparing baseline and proposed retrieval with the **sa
 Candidate measures: answer exact match, token F1, citation/evidence support, faithfulness,
 abstention, and a small manually reviewed sample.
 
+## Pilot results
+
+BM25 on the 100 `dev` questions, searching all 3,674 Urdu and English passages. These are development
+results, not final test results.
+
+<!-- pilot-results:start -->
+| Query variant | Recall@5 | Recall@10 | MRR@10 | nDCG@10 |
+| --- | --- | --- | --- | --- |
+| Urdu script | 1.000 | 1.000 | 0.965 | 0.974 |
+| Roman Urdu, spelling 1 | 0.020 | 0.030 | 0.006 | 0.012 |
+| Roman Urdu, spelling 2 | 0.020 | 0.030 | 0.006 | 0.012 |
+| Roman Urdu, spelling 3 | 0.020 | 0.030 | 0.006 | 0.012 |
+| Roman Urdu, mean of spellings | 0.020 | 0.030 | 0.006 | 0.012 |
+<!-- pilot-results:end -->
+
+The questions were generated from their gold passages, which inflates word overlap, so the Urdu
+scores do not represent Urdu question answering in general.
+
+## Reproduce pilot experiment
+
+After [setup](#setup), from the repository root:
+
+```powershell
+python -m scripts.prepare_benchmark     # about 3 MB download into data/raw/
+python -m scripts.run_baselines bm25    # development split by default
+python -m scripts.report_pilot          # error analysis, paper numbers, table above
+python -m pytest
+cd paper; latexmk -pdf main.tex         # needs a LaTeX installation
+```
+
 ## Dataset status
 
-Both sources have been checked for structure, but no processed benchmark has been built and no
-code-mixed queries exist yet. The Experiment A queries are LLM-written and have had no native-speaker
+The Experiment A benchmark is downloaded, validated and prepared by script. UQA has only been
+audited, and no code-mixed queries exist yet. The Experiment A queries are LLM-written and have had no native-speaker
 review; UQA is machine-translated and repeats its passages in slightly different versions. Details,
 licenses and the schema are in [data/README.md](data/README.md).
 
@@ -97,14 +158,14 @@ python -m scripts.audit_uqa_passages
 ## Repository structure
 
 ```text
-data/         dataset review and schema; raw/ (ignored by Git) and processed/
-src/data/         benchmark record types and validation
-src/retrieval/    retriever interface (no retriever implemented yet)
-src/evaluation/   Recall@k, MRR@k, nDCG@k
-scripts/      reproducible dataset audits
-results/      dataset audit outputs (no experimental results yet)
+data/         dataset review and schema; raw/ and processed/ are ignored by Git
+src/data/         benchmark loading, validation, split lock and record types
+src/retrieval/    BM25 (S1); dense retriever (S2, not evaluated)
+src/evaluation/   metrics, per-query evaluation and aggregation
+scripts/      dataset audits, benchmark preparation, baseline runner, reporting
+results/      dataset audits; phase2/ holds development results
 figures/      generated figures (none yet)
-paper/        plan for the LaTeX paper (not started)
+paper/        LaTeX source and compiled paper
 tests/        unit tests on toy data
 ```
 

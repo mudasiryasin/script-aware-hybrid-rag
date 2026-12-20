@@ -1,7 +1,21 @@
 # Data
 
-**Status:** no source dataset is committed and no processed benchmark has been built. This file
-records the feasibility review (December 2026), the two-dataset design and the proposed schema.
+**Status:** no source dataset is committed. The Experiment A benchmark is rebuilt by
+`scripts/prepare_benchmark.py`; Experiment B has not been built. This file records the feasibility
+review (December 2026), the two-dataset design and the schema.
+
+## Split protocol
+
+- `dev` (100 questions) is for development, tuning and diagnostics.
+- `test` (200 questions) is **locked** until the architecture is frozen, then run once. It must not
+  influence preprocessing, retrieval parameters, fusion constants, query transformations, reranking
+  depth or model choice.
+- `scripts.run_baselines` uses `dev` by default and refuses `test` unless `--unlock-final-test` is
+  also given.
+- The structural checks read both splits, but no retriever has been run on `test` queries here.
+- **Disclosure:** before building our baselines we read the preprint, which reports its own systems'
+  scores on this `test` split. Those published numbers are public knowledge we cannot unsee. The dense
+  model was chosen for its size, and BM25 uses default parameters.
 
 ## Design
 
@@ -39,6 +53,11 @@ gold id exists and is an Urdu passage; no gold passage is shared by dev and test
 - English passages act as distractors and account for part of the reported Roman-Urdu drop.
 - With 200 test questions, differences of a few points should not be read as a ranking.
 
+**Preparation.** `scripts/prepare_benchmark.py` downloads the two source files at a pinned revision,
+verifies their SHA-256, validates them and writes `questions.jsonl` and `passages.jsonl` to
+`data/processed/experiment_a/`. Text is copied unchanged; only field names differ. Sources, checksums,
+licenses and counts are in `results/phase2/benchmark_manifest.json`.
+
 **Consequences for our design:**
 
 - **Ceiling.** The authors report Recall@5 of 98.5% for BM25 on Urdu-script queries and about 96%
@@ -47,8 +66,8 @@ gold id exists and is an Urdu passage; no gold passage is shared by dev and test
   possible and will be reported.
 - **Dev/test discipline.** Every choice (fusion constant, view generator, models) is made on dev
   only; test is used for the final comparison.
-- **Corpus setting.** The mixed-language and Urdu-only pools are different tasks. The choice must be
-  fixed before running systems, or both reported.
+- **Corpus setting.** All systems search the full mixed pool of Urdu and English passages, using the
+  passage text without its title. This was fixed before any run.
 - **No gold answers**, so this dataset cannot support Experiment B.
 - **No code-mixed queries.** A code-mixed subset is future work and will be labelled as ours.
 - **View leakage.** The benchmark's own Urdu query must never be used as the "alternate view" of a
@@ -161,7 +180,9 @@ Implemented in `src/data/schemas.py`. Files will be UTF-8 JSONL.
 | Experiment A | Roman Urdu | `llm_generated` | `generated` (GPT-4o, by the dataset author) |
 | Experiment B | Urdu | `machine_translated` | `original` |
 
-The English queries in Experiment A's source are not part of the S1–S5 comparison and are not stored.
+The prepared `questions.jsonl` keeps one row per question with all source query forms, including
+English. `to_query_records` expands it into `QueryRecord`s for evaluation. English queries are not part
+of the S1–S5 comparison.
 
 ### `DocumentRecord`: one row per passage
 

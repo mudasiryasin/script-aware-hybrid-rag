@@ -1,0 +1,257 @@
+{
+  "split": "dev",
+  "mean_share_of_query_tokens_in_gold": {
+    "urdu": 0.7864494965127453,
+    "roman": 0.01343801793546039
+  },
+  "urdu_queries_with_gold_first": 94,
+  "urdu_worst_gold_rank": 3,
+  "roman_queries": 300,
+  "roman_queries_sharing_no_token_with_gold": 258,
+  "roman_queries_with_gold_in_top_10": 9,
+  "roman_questions_with_gold_in_top_10": 3,
+  "roman_queries_with_gold_in_top_100": 23,
+  "roman_queries_that_found_gold": [
+    {
+      "query_id": "q023-roman_1",
+      "gold_rank": 45,
+      "query_text": "Sadaf Hussain ne Quaid-e-Azam Trophy ke kis match mein 37 score par 9 wickets hasil kiye?",
+      "shared_tokens": [
+        "37",
+        "9"
+      ]
+    },
+    {
+      "query_id": "q023-roman_2",
+      "gold_rank": 40,
+      "query_text": "Sadaf Husain nay Quaid-e-Azam Trophy kay kis match mein 37 skore par 9 wickets hasil kiye?",
+      "shared_tokens": [
+        "37",
+        "9"
+      ]
+    },
+    {
+      "query_id": "q023-roman_3",
+      "gold_rank": 45,
+      "query_text": "Sadaf Husain ne Quaid-e-Azam Trophy ke kis match main 37 score par 9 wickets hasil kiye?",
+      "shared_tokens": [
+        "37",
+        "9"
+      ]
+    },
+    {
+      "query_id": "q043-roman_1",
+      "gold_rank": 9,
+      "query_text": "Pehli jang azeem ke doran mashriqi Africa mein German qiyadat wali foujion ko adaigi ke liye 1916 mein kaun si currency istemal ki gayi thi?",
+      "shared_tokens": [
+        "1916"
+      ]
+    },
+    {
+      "query_id": "q043-roman_2",
+      "gold_rank": 9,
+      "query_text": "Pehli jung azeem ke doran mashriqi Africa mein German qiyadat wali faujion ko adaigi ke liye 1916 mein kon si currency istemal ki gai thi?",
+      "shared_tokens": [
+        "1916"
+      ]
+    },
+    {
+      "query_id": "q043-roman_3",
+      "gold_rank": 9,
+      "query_text": "Pehli jang azeem ke doran mashriqi Africa mein German qiadat wali fojion ko adaigi ke liye 1916 mein kaun si currency istemal ki gayi thi?",
+      "shared_tokens": [
+        "1916"
+      ]
+    },
+    {
+      "query_id": "q046-roman_1",
+      "gold_rank": 48,
+      "query_text": "1958 ke martial law ke baad pehla 23 March kis naye naam se manaya gaya?",
+      "shared_tokens": [
+        "23"
+      ]
+    },
+    {
+      "query_id": "q046-roman_2",
+      "gold_rank": 41,
+      "query_text": "1958 kay marshal law kay baad pehla 23 March kis naye naam say manaya gaya?",
+      "shared_tokens": [
+        "23"
+      ]
+    },
+    {
+      "query_id": "q046-roman_3",
+      "gold_rank": 52,
+      "query_text": "1958 ke marshall law ke baad pehla 23 March kis naye naam se manaya gaya?",
+      "shared_tokens": [
+        "23"
+      ]
+    },
+    {
+      "query_id": "q054-roman_1",
+      "gold_rank": 72,
+      "query_text": "Khanoana 72 / G B, Satiana Road ka kaun sa flyover Nishatabad mein Sangla Hill Road ko aboor karta hai?",
+      "shared_tokens": [
+        "72"
+      ]
+    },
+    {
+      "query_id": "q054-roman_2",
+      "gold_rank": 71,
+      "query_text": "Khanoana 72 / G B, Satiana Road ka kon sa flyover Nishatabad mein Sangla Hill Road ko aboor karta hai?",
+      "shared_tokens": [
+        "72"
+      ]
+    },
+    {
+      "query_id": "q054-roman_3",
+      "gold_rank": 72,
+      "query_text": "Khanoana 72 / G B, Satiana Road ka kon sa flyover Nishatabad mein Sangla Hill Road ko cross karta hai?",
+      "shared_tokens": [
+        "72"
+      ]
+    },
+    {
+      "query_id": "q060-roman_1",
+      "gold_rank": 4,
+      "query_text": "March 2020 ke mutabiq, 7.8 arab afraad ki kitni sargarmiyan aalami maeeshat ke takhmeenay mein shaamil hain?",
+      "shared_tokens": [
+        "2020",
+        "7",
+        "8",
+        "march"
+      ]
+    },
+    {
+      "query_id": "q060-roman_2",
+      "gold_rank": 4,
+      "query_text": "March 2020 ke mutabiq, 7.8 arb afraad ki kitni sargarmiyan aalami maeeshat ke takhminay mein shaamil hain?",
+      "shared_tokens": [
+        "2020",
+        "7",
+        "8",
+        "march"
+      ]
+    },
+    {
+      "query_id": "q060-roman_3",
+      "gold_rank": 4,
+      "query_text": "March 2020 ke mutabiq, 7.8 arub afraad ki kitni sargarmiyan aalaami maeeshat ke takhmeenay mein shaamil hain?",
+      "shared_tokens": [
+        "2020",
+        "7",
+        "8",
+        "march"
+      ]
+    },
+    {
+      "query_id": "q065-roman_1",
+      "gold_rank": 18,
+      "query_text": "Februry 2020 mein Iran mein konsi aalmi waba shuru hui?",
+      "shared_tokens": [
+        "2020"
+      ]
+    },
+    {
+      "query_id": "q065-roman_2",
+      "gold_rank": 98,
+      "query_text": "Fabrury 2020 main Iran main konsi aalmi wabaa shuru hui?",
+      "shared_tokens": [
+        "2020"
+      ]
+    },
+    {
+      "query_id": "q065-roman_3",
+      "gold_rank": 18,
+      "query_text": "Ferruary 2020 mein Iran mein konsi aalmii waba shuru hui?",
+      "shared_tokens": [
+        "2020"
+      ]
+    },
+    {
+      "query_id": "q066-roman_1",
+      "gold_rank": 4,
+      "query_text": "Tarana Burke ne Me Too muhaaware ka kab istemaal shuru kiya?",
+      "shared_tokens": [
+        "me",
+        "too"
+      ]
+    },
+    {
+      "query_id": "q066-roman_2",
+      "gold_rank": 4,
+      "query_text": "Tarana Burke nay Me Too muhawaray ka kab istamal shuru kiya?",
+      "shared_tokens": [
+        "me",
+        "too"
+      ]
+    },
+    {
+      "query_id": "q066-roman_3",
+      "gold_rank": 4,
+      "query_text": "Tarana Burke nae Me Too muhawaray ka kab istemal shuru kiya?",
+      "shared_tokens": [
+        "me",
+        "too"
+      ]
+    },
+    {
+      "query_id": "q079-roman_3",
+      "gold_rank": 98,
+      "query_text": "Panjab mein 2018 ke intikhabat ke baad kaun Wazir-e-Aala muntakhib hua?",
+      "shared_tokens": [
+        "2018"
+      ]
+    },
+    {
+      "query_id": "q092-roman_3",
+      "gold_rank": 70,
+      "query_text": "Windsor Ontareo mein March 2023 mein munaqid hone wale mushaira ke munazzim kon thay?",
+      "shared_tokens": [
+        "2023"
+      ]
+    }
+  ],
+  "tokens_most_often_matched_in_top_ranked_passage_for_roman": [
+    {
+      "token": "hai",
+      "queries": 46
+    },
+    {
+      "token": "ke",
+      "queries": 46
+    },
+    {
+      "token": "mein",
+      "queries": 45
+    },
+    {
+      "token": "ki",
+      "queries": 33
+    },
+    {
+      "token": "ka",
+      "queries": 29
+    },
+    {
+      "token": "pakistan",
+      "queries": 26
+    },
+    {
+      "token": "e",
+      "queries": 16
+    },
+    {
+      "token": "ko",
+      "queries": 11
+    },
+    {
+      "token": "se",
+      "queries": 11
+    },
+    {
+      "token": "the",
+      "queries": 11
+    }
+  ]
+}

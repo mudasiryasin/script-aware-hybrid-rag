@@ -1,0 +1,82 @@
+{
+  "split": "dev",
+  "dataset": "masoodd/roman-urdu-retrieval-queries@5dc2f79e459c0783fa2b16eb2080717df6cd3e5b",
+  "corpus_scope": "all passages, Urdu and English, text field only",
+  "corpus_size": 3674,
+  "search_depth": 100,
+  "tie_rule": "equal scores are ordered by ascending passage id",
+  "python": "3.13.7",
+  "config": {
+    "system": "S1",
+    "k1": 1.2,
+    "b": 0.75,
+    "idf": "ln(1 + (N - df + 0.5) / (df + 0.5))",
+    "tokenizer": "Unicode NFC, lowercase, runs of word characters and Arabic marks",
+    "zero_score_documents": "not returned"
+  },
+  "results": {
+    "questions": 100,
+    "variants": {
+      "urdu": {
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr@10": 0.965,
+        "ndcg@10": 0.9739278926071436
+      },
+      "roman_1": {
+        "recall@5": 0.02,
+        "recall@10": 0.03,
+        "mrr@10": 0.006111111111111111,
+        "ndcg@10": 0.011623831118107672
+      },
+      "roman_2": {
+        "recall@5": 0.02,
+        "recall@10": 0.03,
+        "mrr@10": 0.006111111111111111,
+        "ndcg@10": 0.011623831118107672
+      },
+      "roman_3": {
+        "recall@5": 0.02,
+        "recall@10": 0.03,
+        "mrr@10": 0.006111111111111111,
+        "ndcg@10": 0.011623831118107672
+      },
+      "roman_mean": {
+        "recall@5": 0.02,
+        "recall@10": 0.03,
+        "mrr@10": 0.006111111111111111,
+        "ndcg@10": 0.011623831118107672
+      }
+    },
+    "roman_spelling_spread": {
+      "range_of_spelling_means": {
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "mean_within_question_std": {
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0
+      },
+      "share_of_questions_with_disagreement": {
+        "recall@5": 0.0,
+        "recall@10": 0.0
+      }
+    },
+    "diagnostics": {
+      "queries_with_no_results": {
+        "urdu": 0,
+        "roman_1": 0,
+        "roman_2": 0,
+        "roman_3": 1
+      },
+      "english_share_of_top_10": {
+        "urdu": 0.0,
+        "roman": 0.9876171352074966
+      }
+    }
+  }
+}

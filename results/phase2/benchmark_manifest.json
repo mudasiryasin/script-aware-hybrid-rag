@@ -1,0 +1,40 @@
+{
+  "dataset": "masoodd/roman-urdu-retrieval-queries",
+  "revision": "5dc2f79e459c0783fa2b16eb2080717df6cd3e5b",
+  "raw_files": {
+    "queries.jsonl": {
+      "url": "https://huggingface.co/datasets/masoodd/roman-urdu-retrieval-queries/resolve/5dc2f79e459c0783fa2b16eb2080717df6cd3e5b/queries.jsonl",
+      "sha256": "a87675de1657d000177e040d417fc133228166b60c0a1b3754c84cfc86193548",
+      "license": "CC BY 4.0, Masood Ahmed (2026)"
+    },
+    "corpus.jsonl": {
+      "url": "https://huggingface.co/datasets/masoodd/roman-urdu-retrieval-queries/resolve/5dc2f79e459c0783fa2b16eb2080717df6cd3e5b/corpus.jsonl",
+      "sha256": "df0b50283b857f2da64383d49c429f90b8e492de1fdc823a3392159ab39dbca8",
+      "license": "CC BY-SA 4.0, Wikipedia contributors"
+    }
+  },
+  "processed_sha256": {
+    "questions.jsonl": "29556dddde446842492e58fff47cd6eec5aecffb37ad11af4b7f48eba1a61ea3",
+    "passages.jsonl": "124b6f078dc84a2a83c2f63bcd036e6531b8007a90ac6ae24311273ff646bc5b"
+  },
+  "questions_per_split": {
+    "dev": 100,
+    "test": 200
+  },
+  "corpus": {
+    "en": {
+      "passages": 2000,
+      "articles": 530,
+      "words_min": 60,
+      "words_median": 90.0,
+      "words_max": 170
+    },
+    "ur": {
+      "passages": 1674,
+      "articles": 455,
+      "words_min": 60,
+      "words_median": 93.0,
+      "words_max": 170
+    }
+  }
+}

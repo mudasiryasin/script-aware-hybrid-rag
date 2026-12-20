@@ -10,9 +10,11 @@ __pycache__/
 .env.*
 !.env.example
 
-# Source datasets are downloaded by scripts, never committed
+# Source datasets and files derived from them are rebuilt by scripts, never committed
 data/raw/*
 !data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
 
 # Caches and model weights
 .cache/
